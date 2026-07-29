@@ -1,26 +1,51 @@
 package p2p
 
-import(
+import (
+	"fmt"
 	"net"
 	"sync"
 )
 
+type Peer struct{}
+
 type TCPTransport struct {
-    listenAddress string
-    listener      net.Listener
+	listenAddress string
+	listener      net.Listener
 
 	mutex sync.RWMutex
-    peers map[net.Addr]Peer
-
+	peers map[net.Addr]Peer
 }
 
-
-func NewTCPTransport(listenAddr string)  *TCPTransport {
+func NewTCPTransport(listenAddr string) *TCPTransport {
 	return &TCPTransport{
 		listenAddress: listenAddr,
 	}
 }
 
-func (t *TCPTransport) ListenAndAccept(){
-	ln, err := net	
+func (t *TCPTransport) ListenAndAccept() error {
+	var err error
+
+	t.listener, err = net.Listen("tcp", t.listenAddress)
+	if err != nil {
+		return err
+	}
+
+	go t.startAcceptLoop()
+	return nil
+}
+
+func (t *TCPTransport) startAcceptLoop() {
+	for {
+		conn, err := t.listener.Accept()
+		if err != nil {
+			fmt.Printf("TCP accept error: %s\n", err)
+			continue
+		}
+
+		go t.handleConn(conn)
+	}
+}
+
+func (t *TCPTransport) handleConn(conn net.Conn) {
+	fmt.Printf("new incoming connection %+v\n", conn)
 }
