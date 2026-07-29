@@ -12,5 +12,7 @@ func TestTCPTransport(t *testing.T) {
 	assert.Equal(t, tr.listenAddress, listenAddr)
 
 	//server
-	tr.ListenAndAccept()
+	assert.Nil(t, tr.ListenAndAccept())
+
+	select {}
 }
